@@ -6,7 +6,7 @@ import {ListBox} from "primereact/listbox";
 import {ContextMenu} from "primereact/contextmenu";
 import {MenuItem} from "primereact/menuitem";
 import {MapContainer, Marker, Popup, TileLayer} from "react-leaflet";
-import {Icon, LatLngExpression} from "leaflet";
+import {LatLngExpression} from "leaflet";
 import {CellLocation} from "../../../zustand/types/CellLocation.ts";
 import {SelectItemGroupThreeValues} from "../../../zustand/types/SelectItemGroupThreeValues.ts";
 import {City} from "../../../zustand/types/city.ts";
@@ -15,6 +15,7 @@ import {SelectItemThreeValuesImpl} from "../../../zustand/types/SelectItemThreeV
 import {useNavigate} from "react-router-dom";
 import SetViewOnClick from "../../SongList/Song/SetViewOnClick.ts";
 import apiCall, {redirectOnApiError} from "../../../util/util.ts";
+import {markerIcon} from "./markerIcon.ts";
 
 const CompasDeHierro: FC = () => {
   const [selectedCity, setSelectedCity] = useState<City | null>()
@@ -182,13 +183,8 @@ const CompasDeHierro: FC = () => {
               }
             }
             return location?.cell_details?.map((detail) => {
-              const myIcon = new Icon({
-                iconUrl: '/marker-icon.png',
-                iconRetinaUrl: '/marker-icon-2x.png',
-                iconSize: [45, 60]
-              })
               return <Marker key={`${location.cell_name}-${detail.label[0] || ''}`} position={detail.lat_lng_expression}
-                             icon={myIcon}>
+                             icon={markerIcon}>
                 <Popup>
                   <div className="flex flex-col gap-2">
                     <div className="font-bold">{detail.label}</div>
