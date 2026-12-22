@@ -9,7 +9,6 @@ import {MapContainer, Marker, Popup, TileLayer} from "react-leaflet";
 import {LatLngExpression} from "leaflet";
 import {CellLocation} from "../../../zustand/types/CellLocation.ts";
 import {SelectItemGroupThreeValues} from "../../../zustand/types/SelectItemGroupThreeValues.ts";
-import {City} from "../../../zustand/types/city.ts";
 import {useTemachpediaStore} from "../../../zustand/store.ts";
 import {SelectItemThreeValuesImpl} from "../../../zustand/types/SelectItemThreeValues.ts";
 import {useNavigate} from "react-router-dom";
@@ -18,7 +17,7 @@ import apiCall, {redirectOnApiError} from "../../../util/util.ts";
 import {markerIcon} from "./markerIcon.ts";
 
 const CompasDeHierro: FC = () => {
-  const [selectedCity, setSelectedCity] = useState<City | null>()
+  const [selectedCity, setSelectedCity] = useState<SelectItemThreeValuesImpl | null>()
   const cm = useRef<ContextMenu>(null);
   const toast = useRef<Toast>(null);
   const [centeredPoint, setCenteredPoint] = useState<LatLngExpression>([19.456492, -99.1636326]);
@@ -93,10 +92,11 @@ const CompasDeHierro: FC = () => {
    * Shows the location of the selected city.
    * The instagram account of the LCDH cell is considered as the cell name.
    * The first location associated with the LCDH cell is considered as the main and therefore shown.
+   * The city is passed in because `selectedCity` still holds the previous selection until the next render.
    */
-  const muestraUbicacion = () => {
+  const muestraUbicacion = (city: SelectItemThreeValuesImpl) => {
     const latlng: LatLngExpression | undefined = locations.find(
-      (cellLocation) => cellLocation.cell_name === selectedCity?.value,
+      (cellLocation) => cellLocation.cell_name === city.value,
     )?.cell_details[0].lat_lng_expression;
     if (latlng) {
       setCenteredPoint(latlng)
@@ -142,12 +142,13 @@ const CompasDeHierro: FC = () => {
         <div className="card flex justify-content-center">
           <ContextMenu ref={cm} model={redes} breakpoint="767px"/>
           <ListBox
-            value={selectedCity} filter
+            value={selectedCity?.label} filter
             onChange={(e) => {
               const aCity = groupedCities.flatMap(group => group.items).find(value => value.label == e.value) as SelectItemThreeValuesImpl | null;
-              if (aCity)
-                setSelectedCity(aCity as any as City);
-              muestraUbicacion()
+              if (aCity) {
+                setSelectedCity(aCity);
+                muestraUbicacion(aCity);
+              }
             }}
             options={groupedCities}
             optionLabel="label"
